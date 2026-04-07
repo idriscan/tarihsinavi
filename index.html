@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarih Çalışma Platformu</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --bg-color: #f0f4f8;
+            --text-color: #2c3e50;
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a2e;
+            --text-color: #e6e6e6;
+            --card-bg: rgba(22, 33, 62, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .controls-container {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .header-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .color-palette {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .color-btn {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.2s;
+            padding: 0;
+        }
+
+        .color-btn:hover {
+            transform: scale(1.2);
+        }
+
+        input[type="text"] {
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: var(--card-bg);
+            color: var(--text-color);
+            width: 100%;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .questions-container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .answer-container {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s;
+            opacity: 0;
+            margin-top: 0;
+            background: rgba(0,0,0,0.05);
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        [data-theme="dark"] .answer-container {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .answer-container.show {
+            max-height: 500px;
+            opacity: 1;
+            margin-top: 15px;
+            padding: 15px;
+        }
+
+        .answer-text {
+            margin: 0;
+            line-height: 1.6;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="controls-container">
+        <div class="header-controls">
+            <button id="themeToggle">🌓 Temayı Değiştir</button>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="toggleAll(true)">👁️ Hepsini Göster</button>
+                <button onclick="toggleAll(false)" style="background-color: #e74c3c;">🙈 Hepsini Gizle</button>
+            </div>
+        </div>
+        
+        <div>
+            <span style="font-size: 0.9em; margin-bottom: 5px; display: block;">Tema Rengi Seç (16 Renk):</span>
+            <div class="color-palette" id="colorPalette"></div>
+        </div>
+
+        <input type="text" id="searchInput" placeholder="🔍 Sorularda ara... (Örn: Antlaşma)">
+    </div>
+
+    <div class="questions-container" id="qc">
+        <!-- Sorular JS ile buraya yüklenecek -->
+    </div>
+
+    <script>
+        // Renk Paleti (16 Renk)
+        const colors = [
+            '#3498db', '#e74c3c', '#2ecc71', '#f1c40f', 
+            '#9b59b6', '#34495e', '#e67e22', '#1abc9c',
+            '#fd79a8', '#00cec9', '#6c5ce7', '#ff7675',
+            '#00b894', '#d63031', '#e1b12c', '#192a56'
+        ];
+
+        // Soru ve Cevap Verileri (Kısaltılmış ve Düzenlenmiş)
+        const qna = [
+            { q: "1- Yunanlıların bağımsız olduğu antlaşmayı yazınız.", a: "Edirne Antlaşması." },
+            { q: "2- 1798-1801 Osmanlı Fransa savaşında Osmanlının Fransa'yı yenmesinin nedenleri nelerdir?", a: "İngiltere ve Rusya'nın Osmanlı'ya yardım etmesi. Ayrıca Nizam-ı Cedit ordusunun ilk zaferini (Akka Zaferi) kazanması." },
+            { q: "3- Osmanlı denge siyasetini ilk defa hangi savaşta uygulamıştır?", a: "1798-1801 Osmanlı-Fransa savaşında uygulamıştır." },
+            { q: "4- Dağılma dönemi yani 19. Yüzyılın genel özellikleri nelerdir?", a: "Azınlık isyanları çıktı. Rusya Panslavizm (Slavları birleştirme) politikası güttü. Kapitülasyonlar sürekli hale gelip Osmanlı sömürge pazarı oldu. Dış borçlar ödenemedi. Osmanlı en çok Almanya ile yakınlaştı." },
+            { q: "5- Osmanlı Devleti'nde azınlık ayaklanmalarının nedenleri nelerdir?", a: "Fransız İhtilali ile ortaya çıkan Milliyetçilik akımının etkisi." },
+            { q: "6- Osmanlı Devleti'ne ilk isyan eden ve Osmanlı Devleti'nde ilk bağımsız olan kimdir?", a: "İlk isyan eden: Sırplardır. <br>İlk bağımsız olan: Yunanlılardır." },
+            { q: "7- Sırpların bağımsızlık sürecini yazınız.", a: "1. Bükreş Antlaşması <br>2. Edirne Antlaşması <br>3. Berlin Antlaşması" },
+            { q: "8- Viyana Kongresi neden toplanmıştır?", a: "Avrupa'nın bozulan siyasi haritasını yeniden çizmek ve milliyetçiliğin etkisini azaltmak için." },
+            { q: "9- Yunan (Rum) isyanının nedenleri nelerdir?", a: "Milliyetçiliğin etkisi, Rusya'nın kışkırtmaları ve Megali İdea (Bizans'ı yeniden canlandırma ülküsü)." },
+            { q: "10- 1833 Hünkâr İskelesi Antlaşmasının maddeleri ve önemi nedir?", a: "Rusya ve Osmanlı arasında imzalandı. Rusya saldırıya uğrarsa Osmanlı boğazları kapatacak. Önemi: Boğazlar Sorunu ortaya çıktı ve Osmanlı'nın boğazlar üzerinde egemenlik hakkını kullandığı son antlaşmadır." },
+            { q: "11- Osmanlı Devleti Mısır sorununda İngiltere'nin desteğini almak için hangi antlaşmayı imzalamıştır?", a: "1838 Balta Limanı Antlaşması." },
+            { q: "12- 1840 Londra Boğazlar Konferansına katılan devletleri yazınız?", a: "Osmanlı, İngiltere, Avusturya, Prusya." },
+            { q: "13- Mısır sorunu nasıl çözülmüştür?", a: "Mısır valiliğinin (Hidivlik) babadan oğula geçmesi sistemiyle çözülmüştür." },
+            { q: "14- 93 Harbi sonrası imzalanan Berlin Antlaşmasında kaybedilen Evliya-ı Selase (3 vilayet) neresidir?", a: "Kars, Ardahan, Batum." },
+            { q: "15- Kırım Savaşı sonrası imzalanan Paris antlaşmasının önemini yazınız.", a: "Osmanlı'nın 19. Yüzyılda imzaladığı ilk ve tek kazançlı antlaşmadır." }
+        ];
+
+        // Renk Paletini Oluştur
+        const paletteContainer = document.getElementById('colorPalette');
+        colors.forEach(color => {
+            const btn = document.createElement('button');
+            btn.className = 'color-btn';
+            btn.style.backgroundColor = color;
+            btn.onclick = () => document.documentElement.style.setProperty('--primary', color);
+            paletteContainer.appendChild(btn);
+        });
+
+        // Karanlık/Aydınlık Tema Geçişi
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                document.documentElement.removeAttribute('data-theme');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        });
+
+        // Soruları Ekrana Yazdır
+        const container = document.getElementById('qc');
+        
+        function renderQuestions(filterText = "") {
+            container.innerHTML = '';
+            qna.forEach((item, index) => {
+                if (item.q.toLowerCase().includes(filterText.toLowerCase()) || item.a.toLowerCase().includes(filterText.toLowerCase())) {
+                    const card = document.createElement('div');
+                    card.className = 'question-card';
+                    card.innerHTML = `
+                        <div class="question-header">
+                            <p class="question-text">${item.q}</p>
+                            <button onclick="toggleAnswer(${index})" id="btn-${index}">Göster</button>
+                        </div>
+                        <div class="answer-container" id="ans-${index}">
+                            <p class="answer-text">${item.a}</p>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                }
+            });
+        }
+
+        renderQuestions();
+
+        // Arama Özelliği
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            renderQuestions(e.target.value);
+        });
+
+        // Tekil Cevap Göster/Gizle
+        window.toggleAnswer = function(index) {
+            const ans = document.getElementById(`ans-${index}`);
+            const btn = document.getElementById(`btn-${index}`);
+            
+            if (ans.classList.contains('show')) {
+                ans.classList.remove('show');
+                btn.innerText = 'Göster';
+            } else {
+                ans.classList.add('show');
+                btn.innerText = 'Gizle';
+            }
+        };
+
+        // Hepsini Göster/Gizle
+        window.toggleAll = function(show) {
+            const answers = document.querySelectorAll('.answer-container');
+            const buttons = document.querySelectorAll('.question-header button');
+            
+            answers.forEach((ans, i) => {
+                if (show) {
+                    ans.classList.add('show');
+                    buttons[i].innerText = 'Gizle';
+                } else {
+                    ans.classList.remove('show');
+                    buttons[i].innerText = 'Göster';
+                }
+            });
+        };
+    </script>
+</body>
+</html>
