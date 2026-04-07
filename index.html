@@ -154,7 +154,7 @@
         }
 
         .answer-container.show {
-            max-height: 500px;
+            max-height: 800px;
             opacity: 1;
             margin-top: 15px;
             padding: 15px;
@@ -183,15 +183,12 @@
             <div class="color-palette" id="colorPalette"></div>
         </div>
 
-        <input type="text" id="searchInput" placeholder="🔍 Sorularda ara... (Örn: Antlaşma)">
+        <input type="text" id="searchInput" placeholder="🔍 Sorularda ara...">
     </div>
 
-    <div class="questions-container" id="qc">
-        <!-- Sorular JS ile buraya yüklenecek -->
-    </div>
+    <div class="questions-container" id="qc"></div>
 
     <script>
-        // Renk Paleti (16 Renk)
         const colors = [
             '#3498db', '#e74c3c', '#2ecc71', '#f1c40f', 
             '#9b59b6', '#34495e', '#e67e22', '#1abc9c',
@@ -199,26 +196,25 @@
             '#00b894', '#d63031', '#e1b12c', '#192a56'
         ];
 
-        // Soru ve Cevap Verileri (Kısaltılmış ve Düzenlenmiş)
+        // DÜZELTİLMİŞ CEVAPLAR
         const qna = [
             { q: "1- Yunanlıların bağımsız olduğu antlaşmayı yazınız.", a: "Edirne Antlaşması." },
-            { q: "2- 1798-1801 Osmanlı Fransa savaşında Osmanlının Fransa'yı yenmesinin nedenleri nelerdir?", a: "İngiltere ve Rusya'nın Osmanlı'ya yardım etmesi. Ayrıca Nizam-ı Cedit ordusunun ilk zaferini (Akka Zaferi) kazanması." },
+            { q: "2- 1798-1801 Osmanlı Fransa savaşında Osmanlının Fransa'yı yenmesinin nedenleri nelerdir?", a: "• İngiltere ve Rusya Osmanlı'ya yardım etti.<br>• Nizam-ı Cedit ordusu ilk zaferini (Akka Zaferi) kazandı." },
             { q: "3- Osmanlı denge siyasetini ilk defa hangi savaşta uygulamıştır?", a: "1798-1801 Osmanlı-Fransa savaşında uygulamıştır." },
-            { q: "4- Dağılma dönemi yani 19. Yüzyılın genel özellikleri nelerdir?", a: "Azınlık isyanları çıktı. Rusya Panslavizm (Slavları birleştirme) politikası güttü. Kapitülasyonlar sürekli hale gelip Osmanlı sömürge pazarı oldu. Dış borçlar ödenemedi. Osmanlı en çok Almanya ile yakınlaştı." },
-            { q: "5- Osmanlı Devleti'nde azınlık ayaklanmalarının nedenleri nelerdir?", a: "Fransız İhtilali ile ortaya çıkan Milliyetçilik akımının etkisi." },
-            { q: "6- Osmanlı Devleti'ne ilk isyan eden ve Osmanlı Devleti'nde ilk bağımsız olan kimdir?", a: "İlk isyan eden: Sırplardır. <br>İlk bağımsız olan: Yunanlılardır." },
-            { q: "7- Sırpların bağımsızlık sürecini yazınız.", a: "1. Bükreş Antlaşması <br>2. Edirne Antlaşması <br>3. Berlin Antlaşması" },
-            { q: "8- Viyana Kongresi neden toplanmıştır?", a: "Avrupa'nın bozulan siyasi haritasını yeniden çizmek ve milliyetçiliğin etkisini azaltmak için." },
-            { q: "9- Yunan (Rum) isyanının nedenleri nelerdir?", a: "Milliyetçiliğin etkisi, Rusya'nın kışkırtmaları ve Megali İdea (Bizans'ı yeniden canlandırma ülküsü)." },
-            { q: "10- 1833 Hünkâr İskelesi Antlaşmasının maddeleri ve önemi nedir?", a: "Rusya ve Osmanlı arasında imzalandı. Rusya saldırıya uğrarsa Osmanlı boğazları kapatacak. Önemi: Boğazlar Sorunu ortaya çıktı ve Osmanlı'nın boğazlar üzerinde egemenlik hakkını kullandığı son antlaşmadır." },
+            { q: "4- Dağılma dönemi yani 19. Yüzyılın genel özellikleri nelerdir?", a: "• Azınlık isyanları çıktı.<br>• Avrupa devletleri azınlık haklarını bahane edip iç işlerimize karıştı.<br>• Rusya Panslavizm politikasıyla Balkanları kışkırttı.<br>• Osmanlı hammadde ve pazar haline gelerek ekonomisi dışa bağımlı oldu.<br>• Borçlar ödenemeyince gelirlere el konuldu.<br>• Osmanlı en çok Almanya ile yakınlaştı." },
+            { q: "5- Osmanlı Devleti'nde azınlık ayaklanmalarının nedenleri nelerdir?", a: "Fransız İhtilali ile çıkan Milliyetçiliğin etkisiyle bağımsız olma isteği." },
+            { q: "6- Osmanlı Devleti'ne ilk isyan eden ve Osmanlı Devleti'nda ilk bağımsız olan kimdir?", a: "İlk isyan eden: <b>Sırplar</b><br>İlk bağımsız olan: <b>Yunanlılar</b>" },
+            { q: "7- Sırpların bağımsızlık sürecini yazınız.", a: "1. Bükreş Antlaşması<br>2. Edirne Antlaşması<br>3. Berlin Antlaşması" },
+            { q: "8- Viyana Kongresi neden toplanmıştır?", a: "Avrupa'nın bozulan siyasi haritasını yeniden çizmek ve milliyetçiliğin etkisini azaltmak." },
+            { q: "9- Yunan (Rum) isyanının nedenleri nelerdir?", a: "Milliyetçilik etkisi, Rusya'nın kışkırtmaları ve Megola İdea (Bizans'ı yeniden canlandırma)." },
+            { q: "10- 1833 Hünkâr İskelesi Antlaşmasının maddeleri ve önemi nedir?", a: "Rusya ile imzalandı. Rusya saldırıya uğrarsa Osmanlı boğazları kapatacak. Önemi: Boğazlar Sorunu ortaya çıktı; Osmanlı'nın boğazlar üzerindeki egemenlik hakkını kullandığı son antlaşmadır." },
             { q: "11- Osmanlı Devleti Mısır sorununda İngiltere'nin desteğini almak için hangi antlaşmayı imzalamıştır?", a: "1838 Balta Limanı Antlaşması." },
-            { q: "12- 1840 Londra Boğazlar Konferansına katılan devletleri yazınız?", a: "Osmanlı, İngiltere, Avusturya, Prusya." },
-            { q: "13- Mısır sorunu nasıl çözülmüştür?", a: "Mısır valiliğinin (Hidivlik) babadan oğula geçmesi sistemiyle çözülmüştür." },
-            { q: "14- 93 Harbi sonrası imzalanan Berlin Antlaşmasında kaybedilen Evliya-ı Selase (3 vilayet) neresidir?", a: "Kars, Ardahan, Batum." },
+            { q: "12- 1840 Londra Boğazlar Konferansına katılan devletleri yazınız?", a: "Osmanlı, İngiltere, Avusturya, Prusya (Almanya)." },
+            { q: "13- Mısır sorunu nasıl çözülmüştür?", a: "Mısır valiliğinin (Hidivlik) babadan oğula geçmesiyle çözülmüştür." },
+            { q: "14- 93 Harbi sonrası imzalanan Berlin Antlaşmasında Evliya-ı Selase (3 vilayet) Kaybedilmiştir. Bu yerleri yazınız.", a: "Kars - Ardahan - Batum" },
             { q: "15- Kırım Savaşı sonrası imzalanan Paris antlaşmasının önemini yazınız.", a: "Osmanlı'nın 19. Yüzyılda imzaladığı ilk ve tek kazançlı antlaşmadır." }
         ];
 
-        // Renk Paletini Oluştur
         const paletteContainer = document.getElementById('colorPalette');
         colors.forEach(color => {
             const btn = document.createElement('button');
@@ -228,7 +224,6 @@
             paletteContainer.appendChild(btn);
         });
 
-        // Karanlık/Aydınlık Tema Geçişi
         const themeToggle = document.getElementById('themeToggle');
         themeToggle.addEventListener('click', () => {
             const currentTheme = document.documentElement.getAttribute('data-theme');
@@ -239,7 +234,6 @@
             }
         });
 
-        // Soruları Ekrana Yazdır
         const container = document.getElementById('qc');
         
         function renderQuestions(filterText = "") {
@@ -264,16 +258,13 @@
 
         renderQuestions();
 
-        // Arama Özelliği
         document.getElementById('searchInput').addEventListener('input', (e) => {
             renderQuestions(e.target.value);
         });
 
-        // Tekil Cevap Göster/Gizle
         window.toggleAnswer = function(index) {
             const ans = document.getElementById(`ans-${index}`);
             const btn = document.getElementById(`btn-${index}`);
-            
             if (ans.classList.contains('show')) {
                 ans.classList.remove('show');
                 btn.innerText = 'Göster';
@@ -283,11 +274,9 @@
             }
         };
 
-        // Hepsini Göster/Gizle
         window.toggleAll = function(show) {
             const answers = document.querySelectorAll('.answer-container');
             const buttons = document.querySelectorAll('.question-header button');
-            
             answers.forEach((ans, i) => {
                 if (show) {
                     ans.classList.add('show');
